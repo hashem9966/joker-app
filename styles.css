@@ -249,3 +249,8 @@ td.wrap{white-space:normal}
 #ao-body table,#as-body table{min-width:0}
 #ao-body td,#as-body td{white-space:normal}
 #ao-body td.sum,#as-body td.sum{white-space:nowrap}
+#v-overview table{min-width:0;font-size:.85rem}
+#v-overview th,#v-overview td{padding:8px 6px}
+#v-overview td:last-child{white-space:normal}
+#v-overview td .pill{padding:2px 8px}
+#v-overview td .pill::before{display:none}

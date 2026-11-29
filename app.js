@@ -3,7 +3,7 @@
 'use strict';
 
 const CFG = window.APP_CONFIG || {};
-const APP_VERSION = '4'; // bump together with version.json and the ?v= in index.html
+const APP_VERSION = '5'; // bump together with version.json and the ?v= in index.html
 
 // load the newest site after an update (browsers and home-screen apps keep old copies)
 function checkVersion() {
@@ -39,7 +39,7 @@ const TASKS = [
 const TASK_IDS = TASKS.flatMap(g => g.items.map(i => i[0]));
 const TASK_COUNT = TASK_IDS.length;
 const STAFF_TABS = [['home', 'الرئيسية'], ['checklist', 'مهام اليوم'], ['report', 'تقرير الإغلاق'], ['order', 'النواقص'], ['stock', 'الجرد']];
-const ADMIN_TABS = [['overview', 'اليوم'], ['aorders', 'النواقص'], ['astock', 'الجرد'], ['period', 'تقرير فترة'], ['settings', 'الإعدادات']];
+const ADMIN_TABS = [['overview', 'اليوم'], ['aorders', 'النواقص'], ['astock', 'الجرد'], ['settings', 'الإعدادات']];
 const MSG = {
   NETWORK: 'ما فيه اتصال بالإنترنت، حاول مرة ثانية',
   SESSION_EXPIRED: 'انتهت الجلسة، سجّل دخول من جديد',
@@ -124,7 +124,7 @@ async function api(fn, args) {
 }
 
 // ---------------------------------------------------------------- state
-const S = { sess: null, branches: [], today: riyadhDate(), date: riyadhDate(), view: null, data: null, period: null, aview: { order: 'total', stock: 'total' } };
+const S = { sess: null, branches: [], today: riyadhDate(), date: riyadhDate(), view: null, data: null, aview: { order: 'total', stock: 'total' } };
 try { S.sess = JSON.parse(store.get('sess') || 'null'); } catch (e) { S.sess = null; }
 const tok = () => S.sess && S.sess.token;
 const isAdmin = () => !!(S.sess && S.sess.is_admin);
@@ -252,8 +252,7 @@ function go(v) {
   S.view = v;
   document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.view === v)));
   document.querySelectorAll('main > .view').forEach(s => { s.hidden = s.id !== 'v-' + v; });
-  $('pickers').hidden = v === 'period' || v === 'settings';
-  if (v === 'period' && !S.period) setPreset('week');
+  $('pickers').hidden = v === 'settings';
   if (v === 'settings') renderPins();
   window.scrollTo({ top: 0 });
 }
@@ -303,7 +302,7 @@ function renderHome() {
   const b = d.board && d.board.body; $('boardBox').hidden = !b; $('boardText').textContent = b || '';
   const done = (d.checklist && d.checklist.done) || {}, n = TASK_IDS.filter(id => done[id]).length;
   const sc = $('stCheck'); sc.className = 'pill num ' + (n >= TASK_COUNT ? 'ok' : n ? 'warn' : 'idle'); sc.textContent = `${n}/${TASK_COUNT}`;
-  const r = d.report; const sr = $('stReport'); sr.className = 'pill ' + (r ? 'ok' : 'idle'); sr.textContent = r ? money(num(r.cash) + num(r.card)) + ' ر.س' : 'لم يُرسل';
+  const r = d.report; const sr = $('stReport'); sr.className = 'pill ' + (r ? 'ok' : 'idle'); sr.textContent = r ? 'تم الإرسال' : 'لم يُرسل';
   const o = d.order, so = $('stOrder');
   so.className = 'pill ' + (SH.order.dirty ? 'warn' : o ? 'ok' : 'idle');
   so.textContent = SH.order.dirty ? 'ما انرسلت' : o ? `انرسلت · ${o.item_count} صنف` : 'لم تُرسل';
@@ -354,28 +353,18 @@ async function saveChecklist() {
 
 // ---------------------------------------------------------------- staff: report
 let formDirty = false;
-['r-cash', 'r-card', 'r-best', 'r-notes'].forEach(id => $(id).addEventListener('input', () => { formDirty = true; calcTotals(); }));
-function calcTotals() {
-  const c = num($('r-cash').value), k = num($('r-card').value);
-  $('t-total').textContent = money(c + k); $('t-hand').textContent = money(c);
-  $('t-cardpct').textContent = (c + k ? Math.round(k / (c + k) * 100) : 0) + '٪';
-}
+['r-best', 'r-notes'].forEach(id => $(id).addEventListener('input', () => { formDirty = true; }));
 function renderReport() {
   const r = S.data && S.data.report;
-  if (!formDirty) {
-    const f = v => (r && Number(v)) ? String(Number(v)) : '';
-    $('r-cash').value = f(r && r.cash); $('r-card').value = f(r && r.card);
-    $('r-best').value = (r && r.best) || ''; $('r-notes').value = (r && r.notes) || '';
-  }
-  calcTotals();
+  if (!formDirty) { $('r-best').value = (r && r.best) || ''; $('r-notes').value = (r && r.notes) || ''; }
   const st = $('reportState'); st.className = 'pill ' + (r ? 'ok' : 'idle'); st.textContent = r ? 'تم الإرسال' : 'لم يُرسل';
   $('reportMeta').textContent = r ? `أُرسل ${timeLabel(r.updated_at)}${r.staff ? ' · ' + r.staff : ''}. تقدرين تعدّلينه وتحفظينه مرة ثانية.` : '';
   $('reportBtn').textContent = r ? 'تحديث التقرير' : 'حفظ التقرير';
 }
 $('reportForm').addEventListener('submit', async e => {
   e.preventDefault();
-  if (!$('r-cash').value.trim() && !$('r-card').value.trim()) { toast('اكتبي مبيعات الكاش أو الشبكة'); return; }
-  const p = { cash: num($('r-cash').value), card: num($('r-card').value), expenses: 0, waste: 0,
+  if (!$('r-best').value.trim() && !$('r-notes').value.trim()) { toast('اكتبي الأكثر مبيعاً أو ملاحظة'); return; }
+  const p = { cash: 0, card: 0, expenses: 0, waste: 0,
     best: $('r-best').value.trim(), notes: $('r-notes').value.trim(), staff: (S.data && S.data.staff) || store.get('staff') || '' };
   $('reportBtn').disabled = true;
   try {
@@ -541,22 +530,19 @@ function renderOverview() {
   $('adminDate').textContent = dateLabel(S.date);
   const by = (arr) => { const m = {}; (arr || []).forEach(x => { m[x.branch_id] = x; }); return m; };
   const reps = by(d.reports), chk = by(d.checklists), ords = by(d.orders), stk = by(d.stocks);
-  const f = { cash: 0, card: 0 }; let sent = 0;
   $('adminRows').innerHTML = S.branches.map(b => {
     const r = reps[b.id], c = chk[b.id], o = ords[b.id], k = stk[b.id], cnt = c ? countDone(c.done || {}) : 0;
-    if (r) { sent++; f.cash += num(r.cash); f.card += num(r.card); }
-    return `<tr><td>${esc(b.name)}</td>` + (r
-      ? `<td class="num">${money(r.cash)}</td><td class="num">${money(r.card)}</td><td class="num"><b>${money(num(r.cash) + num(r.card))}</b></td>`
-      : `<td colspan="3">${pill('idle', 'لم يُرسل التقرير')}</td>`) +
+    return `<tr><td title="${esc(b.name)}">${esc(shortBranch(b))}</td>` +
       `<td>${pill('num ' + (cnt >= TASK_COUNT ? 'ok' : cnt ? 'warn' : 'idle'), cnt + '/' + TASK_COUNT)}</td>` +
+      `<td>${r ? pill('ok', 'تم') : pill('idle', '—')}</td>` +
       `<td>${o ? pill('ok', o.item_count + ' صنف') : pill('idle', '—')}</td>` +
       `<td>${k ? pill('ok', 'تم') : pill('idle', '—')}</td>` +
       `<td>${esc((r && r.staff) || (o && o.staff) || (c && c.staff) || '—')}</td></tr>`;
   }).join('');
-  $('f-cash').textContent = money(f.cash); $('f-card').textContent = money(f.card); $('f-total').textContent = money(f.cash + f.card);
-  $('a-total').textContent = money(f.cash + f.card) + ' ر.س';
-  $('a-reports').textContent = `${sent} / ${S.branches.length}`;
-  $('a-orders').textContent = `${(d.orders || []).length} / ${S.branches.length}`;
+  const n = S.branches.length;
+  $('a-reports').textContent = `${(d.reports || []).length} / ${n}`;
+  $('a-orders').textContent = `${(d.orders || []).length} / ${n}`;
+  $('a-stocks').textContent = `${(d.stocks || []).length} / ${n}`;
   const notes = S.branches.map(b => reps[b.id]).filter(r => r && (r.notes || r.best));
   $('notesPanel').hidden = !notes.length;
   $('adminNotes').innerHTML = notes.map(r => `<li class="req"><span class="item">${esc(branchName(r.branch_id))}</span><span class="small muted">${esc(r.staff || '')}</span>` +
@@ -619,55 +605,6 @@ document.querySelectorAll('[data-csv]').forEach(b => b.addEventListener('click',
   if (notes.length) { rows.push([]); rows.push(['الفرع', 'ملاحظات']); notes.forEach(d => rows.push([branchName(d.branch_id), d.notes])); }
   downloadCSV(A.file + '-' + S.date, rows);
 }));
-
-// ---------------------------------------------------------------- admin: period
-document.querySelectorAll('[data-p]').forEach(b => b.addEventListener('click', () => setPreset(b.dataset.p)));
-['p-from', 'p-to'].forEach(id => $(id).addEventListener('change', () => {
-  document.querySelectorAll('[data-p]').forEach(x => x.setAttribute('aria-pressed', 'false'));
-  if ($('p-from').value && $('p-to').value) loadPeriod($('p-from').value, $('p-to').value);
-}));
-function setPreset(p) {
-  const t = S.today, dow = toDate(t).getUTCDay(); // 0 = Sunday, start of the Saudi school week
-  const wk = addDays(t, -dow), mo = t.slice(0, 8) + '01';
-  const lastMoEnd = addDays(mo, -1);
-  const r = { week: [wk, t], lastweek: [addDays(wk, -7), addDays(wk, -1)], month: [mo, t], lastmonth: [lastMoEnd.slice(0, 8) + '01', lastMoEnd] }[p];
-  document.querySelectorAll('[data-p]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.p === p)));
-  $('p-from').value = r[0]; $('p-to').value = r[1];
-  loadPeriod(r[0], r[1]);
-}
-async function loadPeriod(from, to) {
-  if (from > to) { toast('تاريخ البداية بعد النهاية'); return; }
-  try {
-    const d = await api('app_summary', { p_token: tok(), p_from: from, p_to: to });
-    S.period = { from, to, data: d }; renderPeriod();
-  } catch (err) { toast(errMsg(err)); }
-}
-function renderPeriod() {
-  const { data } = S.period;
-  let tot = 0, top = null;
-  $('periodRows').innerHTML = data.branches.map(b => {
-    const t = num(b.cash) + num(b.card); tot += t;
-    if (t > 0 && (!top || t > top.t)) top = { id: b.branch_id, t };
-    return `<tr><td>${esc(branchName(b.branch_id))}</td><td class="num">${b.days}</td><td class="num">${money(b.cash)}</td><td class="num">${money(b.card)}</td>` +
-      `<td class="num"><b>${money(t)}</b></td><td class="num">${b.days ? money(t / b.days) : '—'}</td></tr>`;
-  }).join('');
-  const days = data.days || [];
-  $('p-total').textContent = money(tot) + ' ر.س';
-  $('p-avg').textContent = days.length ? money(tot / days.length) : '0';
-  $('p-top').textContent = top ? branchName(top.id) : '—';
-  const max = Math.max(1, ...days.map(d => num(d.total)));
-  $('dayBars').innerHTML = days.length ? days.map(d =>
-    `<li><span>${esc(shortDate(d.day))}</span><span class="track"><i style="width:${(num(d.total) / max * 100).toFixed(1)}%"></i></span><b>${money(d.total)}</b></li>`).join('')
-    : '<li class="empty">ما فيه تقارير في هذي الفترة</li>';
-}
-$('exportBtn').addEventListener('click', () => {
-  if (!S.period) return;
-  const rows = [['الفرع', 'أيام التقارير', 'كاش', 'شبكة', 'الإجمالي']];
-  S.period.data.branches.forEach(b => rows.push([branchName(b.branch_id), b.days, num(b.cash), num(b.card), num(b.cash) + num(b.card)]));
-  rows.push([]); rows.push(['اليوم', 'إجمالي المبيعات', 'عدد التقارير']);
-  (S.period.data.days || []).forEach(d => rows.push([d.day, num(d.total), d.reports]));
-  downloadCSV(`sales-${S.period.from}-to-${S.period.to}`, rows);
-});
 
 // ---------------------------------------------------------------- admin: settings
 let boardDirty = false;

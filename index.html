@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Readex+Pro:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=4">
+<link rel="stylesheet" href="styles.css?v=5b">
 </head>
 <body>
 
@@ -96,15 +96,6 @@
   <section class="view" id="v-report" hidden>
     <form class="panel" id="reportForm" novalidate>
       <div class="panel-head"><h2>تقرير الإغلاق</h2><span id="reportState" class="pill idle">لم يُرسل</span></div>
-      <div class="grid2">
-        <label class="field" for="r-cash"><span>مبيعات الكاش (ر.س)</span><input id="r-cash" inputmode="decimal" class="num" placeholder="0"></label>
-        <label class="field" for="r-card"><span>مبيعات الشبكة / مدى (ر.س)</span><input id="r-card" inputmode="decimal" class="num" placeholder="0"></label>
-      </div>
-      <div class="totals">
-        <div><span>إجمالي المبيعات</span><b id="t-total">0</b></div>
-        <div><span>الكاش المسلَّم</span><b id="t-hand">0</b></div>
-        <div><span>نسبة الشبكة</span><b id="t-cardpct">0٪</b></div>
-      </div>
       <label class="field" for="r-best"><span>الأكثر مبيعاً اليوم</span><input id="r-best" placeholder="مثال: ساندويتش حلومي، عصير برتقال"></label>
       <label class="field" for="r-notes"><span>ملاحظات (أعطال، شكاوى، أي شيء تحتاج الإدارة تعرفه)</span><textarea id="r-notes"></textarea></label>
       <div><button class="btn" type="submit" id="reportBtn">حفظ التقرير</button></div>
@@ -146,15 +137,14 @@
     <div class="panel">
       <div class="panel-head"><h2>ملخص كل الفروع</h2><span class="small muted" id="adminDate"></span></div>
       <div class="totals">
-        <div><span>إجمالي المبيعات</span><b id="a-total">0</b></div>
         <div><span>التقارير المرسلة</span><b id="a-reports" class="num">0 / 8</b></div>
         <div><span>النواقص المرسلة</span><b id="a-orders" class="num">0 / 8</b></div>
+        <div><span>الجرد المسجل</span><b id="a-stocks" class="num">0 / 8</b></div>
       </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>الفرع</th><th class="num">كاش</th><th class="num">شبكة</th><th class="num">الإجمالي</th><th>المهام</th><th>النواقص</th><th>الجرد</th><th>المناوِبة</th></tr></thead>
+          <thead><tr><th>الفرع</th><th>المهام</th><th>التقرير</th><th>النواقص</th><th>الجرد</th><th>المناوِبة</th></tr></thead>
           <tbody id="adminRows"></tbody>
-          <tfoot><tr><td>المجموع</td><td class="num" id="f-cash"></td><td class="num" id="f-card"></td><td class="num" id="f-total"></td><td></td><td></td><td></td><td></td></tr></tfoot>
         </table>
       </div>
     </div>
@@ -198,39 +188,6 @@
     </div>
   </section>
 
-  <!-- ADMIN: PERIOD -->
-  <section class="view" id="v-period" hidden>
-    <div class="panel">
-      <h2>تقرير فترة</h2>
-      <div class="filter no-print" id="presets">
-        <button type="button" class="chip" data-p="week" aria-pressed="true">هذا الأسبوع</button>
-        <button type="button" class="chip" data-p="lastweek" aria-pressed="false">الأسبوع الماضي</button>
-        <button type="button" class="chip" data-p="month" aria-pressed="false">هذا الشهر</button>
-        <button type="button" class="chip" data-p="lastmonth" aria-pressed="false">الشهر الماضي</button>
-      </div>
-      <div class="grid2">
-        <label class="field" for="p-from"><span>من</span><input type="date" id="p-from"></label>
-        <label class="field" for="p-to"><span>إلى</span><input type="date" id="p-to"></label>
-      </div>
-      <div class="totals">
-        <div><span>إجمالي المبيعات</span><b id="p-total">0</b></div>
-        <div><span>متوسط اليوم</span><b id="p-avg">0</b></div>
-        <div><span>أعلى فرع</span><b id="p-top">—</b></div>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>الفرع</th><th class="num">أيام</th><th class="num">كاش</th><th class="num">شبكة</th><th class="num">الإجمالي</th><th class="num">متوسط اليوم</th></tr></thead>
-          <tbody id="periodRows"></tbody>
-        </table>
-      </div>
-      <div class="actions no-print"><button class="btn ghost" type="button" id="exportBtn">تنزيل Excel</button></div>
-    </div>
-    <div class="panel">
-      <h2>المبيعات يوم بيوم</h2>
-      <ul class="days" id="dayBars"></ul>
-    </div>
-  </section>
-
   <!-- ADMIN: SETTINGS -->
   <section class="view" id="v-settings" hidden>
     <form class="panel" id="boardForm" novalidate>
@@ -256,7 +213,7 @@
 </div>
 </div>
 
-<script src="config.js?v=4"></script>
-<script src="app.js?v=4"></script>
+<script src="config.js?v=5"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>
