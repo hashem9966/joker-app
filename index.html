@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Readex+Pro:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=5b">
+<link rel="stylesheet" href="styles.css?v=6">
 </head>
 <body>
 
@@ -107,9 +107,19 @@
   <section class="view" id="v-order" hidden>
     <div class="panel">
       <div class="panel-head"><h2>النواقص</h2><span id="order-state" class="pill idle">لم تُرسل</span></div>
-      <p class="small muted m0">اكتبي كل صنف ناقص في سطر، وجنبه الكمية المطلوبة. تقدرين تصورين المنتج بزر الكاميرا.</p>
       <button class="btn ghost" type="button" id="order-copy" hidden></button>
-      <div class="rows-head" aria-hidden="true"><span>الصنف</span><span>الكمية</span></div>
+      <div class="stack-sm" id="order-prod-wrap" hidden>
+        <p class="small muted m0">اكتبي الكمية المطلوبة جنب كل منتج ناقص، أو اضغطي <b>+</b>. اللي تتركينه فاضي ما ينطلب.</p>
+        <input type="search" id="order-q" placeholder="ابحثي عن منتج…" aria-label="بحث في المنتجات">
+        <div class="filter">
+          <button type="button" class="chip" data-sf="all" aria-pressed="true">كل المنتجات</button>
+          <button type="button" class="chip" data-sf="mine" aria-pressed="false">المكتوب فقط</button>
+        </div>
+        <div class="sheet" id="order-list"></div>
+      </div>
+      <h3 id="order-free-title">منتجات مو موجودة في القائمة</h3>
+      <p class="small muted m0" id="order-free-hint">اكتبي اسم المنتج والكمية، وتقدرين تصورينه بزر الكاميرا 📷</p>
+      <div class="rows-head" aria-hidden="true"><span>المنتج</span><span>الكمية</span></div>
       <div class="rows" id="order-rows"></div>
       <div><button class="btn ghost add-row" type="button" data-add="order">+ إضافة سطر</button></div>
       <label class="field" for="order-notes"><span>ملاحظات</span><textarea id="order-notes" placeholder="مثال: الخبز وصل أمس ناقص"></textarea></label>
@@ -190,6 +200,22 @@
 
   <!-- ADMIN: SETTINGS -->
   <section class="view" id="v-settings" hidden>
+    <div class="panel">
+      <div class="panel-head"><h2>منتجات النواقص</h2><span class="small muted num" id="prod-count"></span></div>
+      <p class="small muted m0">هذي المنتجات تطلع للموظفات في صفحة النواقص، وهم يكتبون الكمية بس. تقدر تضيف وتعدّل وتحذف متى ما بغيت.</p>
+      <form class="stack-sm" id="bulkForm" novalidate>
+        <label class="field" for="bulk"><span>أضف منتجات: كل منتج في سطر</span>
+          <textarea id="bulk" rows="6" placeholder="عصير برتقال، علبة، مشروبات&#10;ساندويتش جبن، حبة، ساندويتشات&#10;أكواب ورق 8 أونص، كرتون"></textarea></label>
+        <p class="small muted m0">الترتيب: <b>اسم المنتج، الوحدة، القسم</b>. الوحدة والقسم اختياريين. تقدر تنسخ الأعمدة من Excel وتلصقها مباشرة.</p>
+        <div class="row-inline">
+          <label class="field" for="bulk-kind"><span>يظهر في</span>
+            <select id="bulk-kind"><option value="all">المقاصف والكوفيهات</option><option value="canteen">المقاصف فقط</option><option value="cafe">الكوفيهات فقط</option></select></label>
+          <button class="btn" type="submit" id="bulk-btn">إضافة المنتجات</button>
+        </div>
+      </form>
+      <input type="search" id="prod-q" placeholder="ابحث في المنتجات…" aria-label="بحث في المنتجات">
+      <ul class="prod-list" id="prodList"></ul>
+    </div>
     <form class="panel" id="boardForm" novalidate>
       <h2>تعميم لكل الموظفات</h2>
       <label class="field" for="b-text"><span>يظهر في أعلى الصفحة الرئيسية لكل الفروع. اتركه فاضي عشان تشيله.</span><textarea id="b-text" placeholder="مثال: بكرة اختبارات، الفسحة الساعة 10:30 بدل 9:45"></textarea></label>
@@ -203,7 +229,7 @@
   </section>
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<input type="file" id="photoInput" accept="image/*" hidden>
+<input type="file" id="photoInput" accept="image/*" class="file-offscreen" tabindex="-1" aria-hidden="true">
 <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="صورة المنتج">
   <img id="lb-img" alt="">
   <div class="lb-actions">
@@ -213,7 +239,7 @@
 </div>
 </div>
 
-<script src="config.js?v=5"></script>
-<script src="app.js?v=5"></script>
+<script src="config.js?v=6"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>

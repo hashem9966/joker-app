@@ -254,3 +254,6 @@ td.wrap{white-space:normal}
 #v-overview td:last-child{white-space:normal}
 #v-overview td .pill{padding:2px 8px}
 #v-overview td .pill::before{display:none}
+/* file input kept in the layout (not display:none) so phones open the picker reliably */
+.file-offscreen{position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0}
+#order-free-title{padding-top:8px}
