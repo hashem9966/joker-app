@@ -3,7 +3,7 @@
 'use strict';
 
 const CFG = window.APP_CONFIG || {};
-const APP_VERSION = '7'; // bump together with version.json and the ?v= in index.html
+const APP_VERSION = '8'; // bump together with version.json and the ?v= in index.html
 
 // load the newest site after an update (browsers and home-screen apps keep old copies)
 function checkVersion() {

@@ -87,6 +87,7 @@ Skimmed = خالي الدسم
 `);
 // product brands: always first in the English name
 const BRANDS = table(`
+Oman = عمان، عُمان
 Deemah = ديمة، ديمه
 Maltesers = مالتيزرز، مالتيزر، مالتيسرز، مالتيزرس
 Kinder = كندر، كيندر
