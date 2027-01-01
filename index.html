@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Readex+Pro:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=6">
+<link rel="stylesheet" href="styles.css?v=7">
 </head>
 <body>
 
@@ -173,6 +173,12 @@
         <button type="button" class="chip" data-aview="order:total" aria-pressed="true">المجموع</button>
         <button type="button" class="chip" data-aview="order:branch" aria-pressed="false">حسب الفرع</button>
       </div>
+      <div class="actions no-print"><button class="btn" type="button" id="ao-copy">نسخ كل الطلبات بالإنجليزي</button></div>
+      <div id="en-todo" class="no-print" hidden>
+        <p class="small muted">هذي ما لها ترجمة مؤكدة. عدّلها هنا مرة وحدة، وتنحفظ على هذا الجهاز للمرات الجاية.</p>
+        <div id="en-list"></div>
+        <div class="actions"><button class="btn ghost" type="button" id="en-save">حفظ ونسخ من جديد</button></div>
+      </div>
       <div id="ao-body"></div>
       <div class="actions no-print">
         <button class="btn ghost" type="button" data-csv="order">تنزيل Excel</button>
@@ -239,7 +245,8 @@
 </div>
 </div>
 
-<script src="config.js?v=6"></script>
-<script src="app.js?v=6"></script>
+<script src="config.js?v=7"></script>
+<script src="translate.js?v=7"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>

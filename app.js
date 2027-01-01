@@ -3,7 +3,7 @@
 'use strict';
 
 const CFG = window.APP_CONFIG || {};
-const APP_VERSION = '6'; // bump together with version.json and the ?v= in index.html
+const APP_VERSION = '7'; // bump together with version.json and the ?v= in index.html
 
 // load the newest site after an update (browsers and home-screen apps keep old copies)
 function checkVersion() {
@@ -708,6 +708,55 @@ document.querySelectorAll('[data-csv]').forEach(b => b.addEventListener('click',
   if (notes.length) { rows.push([]); rows.push(['الفرع', 'ملاحظات']); notes.forEach(d => rows.push([branchName(d.branch_id), d.notes])); }
   downloadCSV(A.file + '-' + S.date, rows);
 }));
+
+// ---------------------------------------------------------------- admin: copy all orders in English
+const EN = window.JOKER_EN;
+let enOwn = {}; try { enOwn = JSON.parse(store.get('enNames') || '{}') || {}; } catch (e) {} // translations the admin typed
+const enKey = s => EN.key(s);
+const enSaved = s => Object.prototype.hasOwnProperty.call(enOwn, enKey(s)) ? enOwn[enKey(s)] : null;
+// { text, todo } : todo = names the word list doesn't know, and notes
+function ordersEnglish() {
+  const todo = [], seen = {};
+  const ask = (ar, guess) => { const k = enKey(ar); if (!seen[k]) { seen[k] = true; todo.push({ ar, guess }); } };
+  const tr = s => { const own = enSaved(s); if (own) return own; const r = EN.item(s); if (!r.known) ask(s, r.text); return r.text; };
+  const day = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(toDate(S.date));
+  const time = iso => { const d = new Date(iso); return isNaN(d) ? '' : new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Riyadh', hour: 'numeric', minute: '2-digit' }).format(d); };
+  const blocks = docsOf('order').map(d => {
+    const lines = [`*${EN.branch(branchName(d.branch_id))}*`];
+    const who = [d.staff ? 'Staff: ' + EN.person(d.staff) : '', d.updated_at ? time(d.updated_at) : ''].filter(Boolean).join(' · ');
+    if (who) lines.push(who);
+    docEntries(d).forEach(x => { const q = enSaved(x.qty) || EN.qty(x.qty).text; lines.push(`- ${tr(x.name)}: ${q || '—'}`); });
+    if (d.notes) { const own = enSaved(d.notes); if (!own && EN.hasArabic(d.notes)) ask(d.notes, ''); lines.push('Note: ' + (own || d.notes)); }
+    return lines.join('\n');
+  });
+  return { text: [`Joker Orders · ${day}`].concat(blocks).join('\n\n'), todo };
+}
+async function copyText(text) {
+  try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); return true; } } catch (e) {}
+  const t = document.createElement('textarea');
+  t.value = text; t.readOnly = true; t.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px';
+  document.body.appendChild(t); t.select(); t.setSelectionRange(0, text.length);
+  let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+  t.remove();
+  return ok;
+}
+function renderEnTodo(todo) {
+  $('en-todo').hidden = !todo.length;
+  $('en-list').innerHTML = todo.map(x => `<label class="field"><span>${esc(x.ar)}</span><input dir="ltr" data-en="${esc(x.ar)}" value="${esc(x.guess)}" placeholder="English"></label>`).join('');
+}
+async function copyOrders() {
+  const n = docsOf('order').length;
+  if (!n) { renderEnTodo([]); toast(ADM.order.empty); return; }
+  const r = ordersEnglish(), ok = await copyText(r.text);
+  renderEnTodo(r.todo);
+  toast(!ok ? 'ما قدرنا ننسخ، حاول مرة ثانية' : r.todo.length ? `انسخت طلبات ${n} فروع، وفيه ${r.todo.length} راجع ترجمتها تحت` : `انسخت طلبات ${n} من ${S.branches.length} فروع بالإنجليزي ✓`);
+}
+$('ao-copy').addEventListener('click', copyOrders);
+$('en-save').addEventListener('click', () => {
+  $('en-list').querySelectorAll('[data-en]').forEach(i => { const v = i.value.trim(); if (v) enOwn[enKey(i.dataset.en)] = v; });
+  store.set('enNames', JSON.stringify(enOwn));
+  copyOrders();
+});
 
 // ---------------------------------------------------------------- admin: settings
 let boardDirty = false;
