@@ -61,19 +61,12 @@ Mada Rolls = رول مدى، ورق مدى
 Cling Film = نايلون تغليف، بلاستيك تغليف
 Aluminium Foil = ورق قصدير، قصدير
 Mixed Nuts = مكسرات مشكلة
-Kinder Bueno = كندر بوينو، كيندر بوينو
-Kinder Joy = كندر جوي، كيندر جوي
-Kit Kat = كت كات، كيت كات، كتكات
-Milky Way = ملكي وي، ميلكي واي
 7 Up = سفن اب، سفن
 Mountain Dew = ماونتن ديو، ديو
 Red Bull = ريد بول، ردبول
 Coca-Cola = كوكا كولا، كوكاكولا، كولا
 Diet Coke = كولا دايت
 La Vache Qui Rit = البقرة الضاحكة
-Lay's = ليز، ليس
-Chips Oman = شيبس عمان، بطاطس عمان
-Mr. Chips = مستر شبس، مستر شيبس
 Chicken Nuggets = ناجت، ناجتس، ناقت، نقت، ناغت، نجت، ناجيتس، ناجيتس الدجاج، ناجيتس دجاج، ناقتس
 Chicken Strips = ستربس، استربس، ستربس دجاج
 Hash Browns = هاش براون
@@ -82,12 +75,20 @@ Mini Pizza = ميني بيتزا، بيتزا ميني
 Pancakes = بان كيك، بانكيك
 Lunch Box = لانش بوكس
 Full Fat = كامل الدسم
+Salt & Vinegar = ملح وخل، ملح و خل، خل وملح، خل و ملح، ملح بالخل، الملح والخل
 Low Fat = قليل الدسم
 Skimmed = خالي الدسم
 `);
 // product brands: always first in the English name
 const BRANDS = table(`
 Oman = عمان، عُمان
+Kinder Bueno = كندر بوينو، كيندر بوينو
+Kinder Joy = كندر جوي، كيندر جوي
+Kit Kat = كت كات، كيت كات، كتكات
+Milky Way = ملكي وي، ميلكي واي
+Lay's = ليز، ليس
+Chips Oman = شيبس عمان، بطاطس عمان
+Mr. Chips = مستر شبس، مستر شيبس
 Deemah = ديمة، ديمه
 Maltesers = مالتيزرز، مالتيزر، مالتيسرز، مالتيزرس
 Kinder = كندر، كيندر
@@ -173,6 +174,7 @@ Egg = بيضة
 Pepper = فلفل، فليفلة
 Chili = حار، سبايسي، حارة
 Salt = ملح
+Vinegar = خل
 Sugar = سكر
 Spices = بهارات
 Thyme = زعتر
@@ -565,7 +567,7 @@ function person(name) {
 }
 function branch(name) {
   const m = String(name || '').trim().match(/^(مقصف|كوفي)\s+(.+)$/);
-  return m ? `${person(m[2])} ${m[1] === 'كوفي' ? 'Café' : 'Canteen'}` : person(name);
+  return m ? person(m[2]) + (m[1] === 'كوفي' ? ' Café' : '') : person(name);
 }
 window.JOKER_EN = { item, qty, person, branch, key: ar, hasArabic: s => HAS_AR.test(String(s || '')) };
 })();

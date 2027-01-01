@@ -3,7 +3,7 @@
 'use strict';
 
 const CFG = window.APP_CONFIG || {};
-const APP_VERSION = '8'; // bump together with version.json and the ?v= in index.html
+const APP_VERSION = '9'; // bump together with version.json and the ?v= in index.html
 
 // load the newest site after an update (browsers and home-screen apps keep old copies)
 function checkVersion() {
@@ -720,11 +720,9 @@ function ordersEnglish() {
   const ask = (ar, guess) => { const k = enKey(ar); if (!seen[k]) { seen[k] = true; todo.push({ ar, guess }); } };
   const tr = s => { const own = enSaved(s); if (own) return own; const r = EN.item(s); if (!r.known) ask(s, r.text); return r.text; };
   const day = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(toDate(S.date));
-  const time = iso => { const d = new Date(iso); return isNaN(d) ? '' : new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Riyadh', hour: 'numeric', minute: '2-digit' }).format(d); };
   const blocks = docsOf('order').map(d => {
-    const lines = [`*${EN.branch(branchName(d.branch_id))}*`];
-    const who = [d.staff ? 'Staff: ' + EN.person(d.staff) : '', d.updated_at ? time(d.updated_at) : ''].filter(Boolean).join(' · ');
-    if (who) lines.push(who);
+    const lines = [EN.branch(branchName(d.branch_id))];
+    if (d.staff) lines.push('Staff: ' + EN.person(d.staff));
     docEntries(d).forEach(x => { const q = enSaved(x.qty) || EN.qty(x.qty).text; lines.push(`- ${tr(x.name)}: ${q || '—'}`); });
     if (d.notes) { const own = enSaved(d.notes); if (!own && EN.hasArabic(d.notes)) ask(d.notes, ''); lines.push('Note: ' + (own || d.notes)); }
     return lines.join('\n');
